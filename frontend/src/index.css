@@ -1,0 +1,611 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --casa-canvas: #F5F3EE;
+  --casa-surface: #FFFFFF;
+  --casa-inset: #FAF8F4;
+  --casa-pill-bg: #EFECE5;
+  --casa-border: #E5E0D5;
+  --casa-border-subtle: #ECE8DF;
+  --casa-ink: #1C1B18;
+  --casa-ink-secondary: #57534A;
+  --casa-muted: #787368;
+  --casa-jade: #156E66;
+  --casa-jade-bg: #E8F5F1;
+  --casa-amber: #B45309;
+  --casa-amber-bg: #FEF3E2;
+  --casa-claimable: #1C1B18;
+  --casa-claimable-bg: #F2EFE9;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+  background-color: var(--casa-canvas);
+}
+
+/* Keep scrollbar visible and prevent horizontal shift when Radix Select/Dialog locks scroll */
+html body[data-scroll-locked],
+html body[data-scroll-locked="1"] {
+  overflow: visible !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  background-color: var(--casa-canvas);
+  color: var(--casa-ink);
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Editorial Display Voice (Casa Private-Wealth Serif) */
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+
+h1,
+h2 {
+  letter-spacing: -0.024em;
+  line-height: 1.08;
+}
+
+h3,
+h4 {
+  letter-spacing: -0.016em;
+  line-height: 1.25;
+}
+
+.tabular-nums,
+code,
+pre,
+.font-mono {
+  font-family: "Geist Mono", "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile input optimization */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+/* Prevent iOS Safari zoom on input focus */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+@media (min-width: 640px) {
+  input,
+  textarea,
+  select {
+    font-size: 14px;
+  }
+}
+
+/* Emil Kowalski Hold-to-Confirm clip-path animation (2s deliberate sweep, 200ms crisp snap-back) */
+.hold-confirm-overlay {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.hold-confirm-btn[data-holding="true"] .hold-confirm-overlay {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 2000ms linear;
+}
+
+/* Weighted Apple Dialog Entry / Exit */
+@keyframes dialogBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialogBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogContentIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dialogContentOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+}
+
+.radix-dialog-overlay[data-state="open"] {
+  animation: dialogBackdropIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.radix-dialog-overlay[data-state="closed"] {
+  animation: dialogBackdropOut 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.radix-dialog-content[data-state="open"] {
+  transform-origin: center center;
+  animation: dialogContentIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.radix-dialog-content[data-state="closed"] {
+  transform-origin: center center;
+  animation: dialogContentOut 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Radix Tooltip origin-aware animation */
+@keyframes tooltipIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.radix-tooltip-content {
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  animation: tooltipIn 140ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.radix-tooltip-content[data-state="instant-open"] {
+  animation: none !important;
+}
+
+/* Radix Select smooth origin-aware unfold (matches Casa rounded trigger box) */
+@keyframes selectDropInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes selectDropOutDown {
+  from {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scaleY(0.97);
+  }
+}
+
+@keyframes selectDropInUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scaleY(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes selectDropOutUp {
+  from {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scaleY(0.97);
+  }
+}
+
+.radix-select-content {
+  transform-origin: var(--radix-select-content-transform-origin, top center);
+  will-change: transform, opacity;
+}
+
+.radix-select-content[data-state="open"][data-side="bottom"],
+.radix-select-content[data-state="open"]:not([data-side="top"]) {
+  animation: selectDropInDown 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.radix-select-content[data-state="closed"][data-side="bottom"],
+.radix-select-content[data-state="closed"]:not([data-side="top"]) {
+  animation: selectDropOutDown 140ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.radix-select-content[data-state="open"][data-side="top"] {
+  animation: selectDropInUp 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.radix-select-content[data-state="closed"][data-side="top"] {
+  animation: selectDropOutUp 140ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* RainbowKit Modal Polish (Casa Editorial Light Glass & Minimalist Typography) */
+[data-rk] {
+  --rk-fonts-body: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+}
+
+[data-rk] [role="dialog"] {
+  background-color: rgba(28, 27, 24, 0.34) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+}
+
+[data-rk] [role="document"] {
+  transform-origin: center center !important;
+  animation: dialogContentIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  border-radius: 24px !important;
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+}
+
+[data-rk] [role="document"] > div > div {
+  border: 1px solid #E5E0D5 !important;
+  box-shadow: 0 24px 60px rgba(28, 27, 24, 0.14) !important;
+  background-color: #FFFFFF !important;
+}
+
+[data-rk] [role="document"] [class*="ju367v"] {
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+}
+
+/* Casa Editorial Serif Modal Heading (placed after generic ju367v rule so it always wins) */
+[data-rk] [role="document"] h1,
+[data-rk] [role="document"] h1[class*="ju367v"] {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif !important;
+  font-weight: 400 !important;
+  font-size: 26px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.012em !important;
+  color: #1C1B18 !important;
+}
+
+/* Minimalist Geist Medium Wallet List Items (ModalSelection buttons omit type="button") */
+[data-rk] [role="document"] button:not([type="button"]):not([aria-label="Close"]) {
+  border-radius: 14px !important;
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  letter-spacing: -0.01em !important;
+  color: #1C1B18 !important;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease !important;
+}
+
+[data-rk] [role="document"] button:not([type="button"]):not([aria-label="Close"]) div,
+[data-rk] [role="document"] button:not([type="button"]):not([aria-label="Close"]) span {
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Distinct subtle Casa jade sub-label for RainbowKit "Recent" / "Terkini" metadata */
+[data-rk] [role="document"] button:not([type="button"]):not([aria-label="Close"]) > div > div > div:nth-child(2) > div:nth-child(2) {
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.015em !important;
+  color: #156E66 !important;
+  margin-top: 2px !important;
+}
+
+[data-rk] [role="document"] button:not([type="button"]):not([aria-label="Close"]):hover {
+  background-color: #FAF8F4 !important;
+}
+
+[data-rk] [role="document"] button:not([type="button"]):not([aria-label="Close"]):active {
+  transform: scale(0.97) !important;
+}
+
+/* Sub-screen Editorial Serif Titles ("What is a Wallet?", "Get a Wallet", etc.) */
+[data-rk] [role="document"] div:has(+ button[aria-label="Close"]) > div {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif !important;
+  font-weight: 400 !important;
+  font-size: 24px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.012em !important;
+  color: #1C1B18 !important;
+}
+
+/* Symmetrical circular Back (<) button mirroring Close (×) button */
+[data-rk] [role="document"] div:has(+ div + button[aria-label="Close"]) {
+  width: 28px !important;
+  height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+[data-rk] [role="document"] div:has(+ div + button[aria-label="Close"]) > button[type="button"] {
+  box-sizing: border-box !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: #FAF8F4 !important;
+  border: 1px solid #E5E0D5 !important;
+  color: #5F5A50 !important;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, color 150ms ease !important;
+}
+
+[data-rk] [role="document"] div:has(+ div + button[aria-label="Close"]) > button[type="button"]:hover {
+  background-color: #EFECE5 !important;
+  color: #1C1B18 !important;
+  transform: none !important;
+}
+
+[data-rk] [role="document"] div:has(+ div + button[aria-label="Close"]) > button[type="button"]:active {
+  transform: scale(0.95) !important;
+}
+
+/* Primary Dark CTA ("Get a Wallet") inside "What is a Wallet?" — legible hover */
+[data-rk] [role="document"] div:has(> a[href]) > button[type="button"] {
+  background-color: #1C1B18 !important;
+  color: #F5F3EE !important;
+  border: 1px solid #1C1B18 !important;
+  border-radius: 999px !important;
+  height: 36px !important;
+  padding: 0 20px !important;
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, box-shadow 150ms ease !important;
+}
+
+[data-rk] [role="document"] div:has(> a[href]) > button[type="button"] * {
+  color: #F5F3EE !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
+}
+
+[data-rk] [role="document"] div:has(> a[href]) > button[type="button"]:hover {
+  background-color: #2E2C27 !important;
+  border-color: #2E2C27 !important;
+  box-shadow: 0 6px 16px rgba(28, 27, 24, 0.16) !important;
+  transform: none !important;
+}
+
+[data-rk] [role="document"] div:has(> a[href]) > button[type="button"]:active {
+  transform: scale(0.97) !important;
+}
+
+/* "Get a Wallet" Sub-screen: symmetrical spacing, crisp hierarchy, zero bottom clipping */
+[data-rk] [role="document"] div:has(> div[style*="275px"]) {
+  margin-top: 8px !important;
+  gap: 14px !important;
+  height: auto !important;
+  justify-content: space-between !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) > div:first-child {
+  gap: 8px !important;
+  height: auto !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) > div:first-child > div {
+  gap: 12px !important;
+  padding: 5px 6px !important;
+  border-radius: 12px !important;
+  transition: background-color 150ms ease !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) > div:first-child > div:hover {
+  background-color: #FAF8F4 !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) > div:first-child > div > div:first-child {
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) > div:first-child > div > div:first-child > div:first-child {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) > div:first-child > div > div:first-child > div:first-child img {
+  width: 36px !important;
+  height: 36px !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) > div:first-child > div > div:first-child > div:nth-child(2) > div:first-child {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  color: #1C1B18 !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) > div:first-child > div > div:first-child > div:nth-child(2) > div:nth-child(2) {
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  color: #787368 !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) button[type="button"] {
+  min-width: 54px !important;
+  height: 28px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  background-color: #FAF8F4 !important;
+  border: 1px solid #DDD8CC !important;
+  color: #1C1B18 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) button[type="button"] * {
+  color: inherit !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) button[type="button"]:hover {
+  background-color: #1C1B18 !important;
+  border-color: #1C1B18 !important;
+  color: #F5F3EE !important;
+  transform: none !important;
+}
+
+[data-rk] [role="document"] div:has(> div[style*="275px"]) button[type="button"]:active {
+  transform: scale(0.96) !important;
+}
+
+[data-rk] [role="document"] div[style*="275px"] {
+  max-width: 100% !important;
+  width: 100% !important;
+  gap: 3px !important;
+  padding: 12px 8px 2px !important;
+  margin-bottom: 0 !important;
+  border-top: 1px solid #EFECE5 !important;
+  border-radius: 0 !important;
+}
+
+[data-rk] [role="document"] div[style*="275px"] > div:first-child {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: #1C1B18 !important;
+}
+
+[data-rk] [role="document"] div[style*="275px"] > div:nth-child(2) {
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  color: #787368 !important;
+}
+
+/* Keep "Learn More" / "Pelajari lebih lanjut" crisp on 1 line */
+[data-rk] [role="document"] a,
+[data-rk] [role="document"] a[class*="ju367v"] {
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+  color: #156E66 !important;
+  transition: color 140ms ease, opacity 140ms ease !important;
+}
+
+[data-rk] [role="document"] a * {
+  color: inherit !important;
+  font-weight: 500 !important;
+}
+
+[data-rk] [role="document"] a:hover {
+  color: #0F524C !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+}
+
+[data-rk] [role="document"] button[aria-label="Close"] {
+  background-color: #FAF8F4 !important;
+  border: 1px solid #E5E0D5 !important;
+  color: #5F5A50 !important;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease !important;
+}
+
+[data-rk] [role="document"] button[aria-label="Close"]:hover {
+  background-color: #EFECE5 !important;
+  color: #1C1B18 !important;
+}
+
+[data-rk] [role="document"] button[aria-label="Close"]:active {
+  transform: scale(0.95) !important;
+}
+
+/* Subtle Casa Minimal Scrollbar inside RainbowKit Wallet List */
+[data-rk] [role="document"] * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(28, 27, 24, 0.16) transparent;
+}
+
+[data-rk] [role="document"] *::-webkit-scrollbar {
+  width: 5px;
+}
+
+[data-rk] [role="document"] *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-rk] [role="document"] *::-webkit-scrollbar-thumb {
+  background-color: rgba(28, 27, 24, 0.16);
+  border-radius: 999px;
+}
+
+[data-rk] [role="document"] *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(28, 27, 24, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radix-dialog-overlay,
+  .radix-dialog-content,
+  .radix-tooltip-content,
+  .radix-select-content,
+  .hold-confirm-overlay,
+  [data-rk] [role="document"] {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"],
+  [data-rk] [role="document"] button[type="button"],
+  [data-rk] [role="document"] button[aria-label="Close"] {
+    transition-property: background-color, border-color, color, opacity !important;
+  }
+
+  button:active,
+  [role="button"]:active,
+  [role="tab"]:active {
+    scale: 1 !important;
+    transform: none !important;
+  }
+}
